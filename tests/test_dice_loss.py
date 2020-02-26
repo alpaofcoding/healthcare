@@ -64,7 +64,7 @@ TEST_CASE_4 = [  # shape: (2, 2, 3), (2, 1, 3)
         'ground': torch.tensor([[[1., 0., 0.]], [[1., 1., 0.]]]),
         'smooth': 1e-4,
     },
-    0.422957,
+    0.435015,
 ]
 
 TEST_CASE_5 = [  # shape: (2, 2, 3), (2, 1, 3)
@@ -77,13 +77,26 @@ TEST_CASE_5 = [  # shape: (2, 2, 3), (2, 1, 3)
         'ground': torch.tensor([[[1., 0., 0.]], [[1., 1., 0.]]]),
         'smooth': 1e-4,
     },
-    0.373045,
+    0.383678,
+]
+
+TEST_CASE_6 = [  # shape: (1, 1, 2, 2), (1, 1, 2, 2)
+    {
+        'include_background': False,
+        'do_sigmoid': True,
+    },
+    {
+        'pred': torch.tensor([[[[1., -1.], [-1., 1.]]]]),
+        'ground': torch.tensor([[[[1., 0.], [1., 1.]]]]),
+        'smooth': 1e-6,
+    },
+    0.307576,
 ]
 
 
 class TestDiceLoss(unittest.TestCase):
 
-    @parameterized.expand([TEST_CASE_1, TEST_CASE_2, TEST_CASE_3, TEST_CASE_4, TEST_CASE_5])
+    @parameterized.expand([TEST_CASE_1, TEST_CASE_2, TEST_CASE_3, TEST_CASE_4, TEST_CASE_5, TEST_CASE_6])
     def test_shape(self, input_param, input_data, expected_val):
         result = DiceLoss(**input_param).forward(**input_data)
         self.assertAlmostEqual(result.item(), expected_val, places=5)
