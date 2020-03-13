@@ -17,7 +17,7 @@ import importlib
 from scipy.ndimage import zoom as zoom_scipy
 from parameterized import parameterized
 
-from monai.transforms import Zoom, Zoomd
+from monai.transforms import Zoom
 from tests.utils import NumpyImageTestCase2D
 
 VALID_CASES = [(1.1, 3, 'constant', 0, True, False, False),
@@ -30,28 +30,19 @@ INVALID_CASES = [("no_zoom", None, 1, TypeError),
                  ("invalid_order", 0.9, 's', AssertionError)]
 
 
-class ZoomTest(NumpyImageTestCase2D):
+class TestZoom(NumpyImageTestCase2D):
 
     @parameterized.expand(VALID_CASES)
     def test_correct_results(self, zoom, order, mode, cval, prefilter, use_gpu, keep_size):
         zoom_fn = Zoom(zoom=zoom, order=order, mode=mode, cval=cval,
                        prefilter=prefilter, use_gpu=use_gpu, keep_size=keep_size)
         zoomed = zoom_fn(self.imt[0])
-        expected = zoom_scipy(self.imt, zoom=zoom, mode=mode, order=order,
-                              cval=cval, prefilter=prefilter)
+        expected = list()
+        for channel in self.imt[0]:
+            expected.append(zoom_scipy(channel, zoom=zoom, mode=mode, order=order,
+                            cval=cval, prefilter=prefilter))
+        expected = np.stack(expected).astype(np.float32)
         self.assertTrue(np.allclose(expected, zoomed))
-
-    @parameterized.expand(VALID_CASES)
-    def test_correct_results_dict(self, zoom, order, mode, cval, prefilter, use_gpu, keep_size):
-        key = 'img'
-        zoom_fn = Zoomd(key, zoom=zoom, order=order, mode=mode, cval=cval,
-                        prefilter=prefilter, use_gpu=use_gpu, keep_size=keep_size)
-        zoomed = zoom_fn({key: self.imt[0]})
-
-        expected = zoom_scipy(self.imt, zoom=zoom, mode=mode, order=order,
-                              cval=cval, prefilter=prefilter)
-        self.assertTrue(np.allclose(expected, zoomed[key]))
-
 
     @parameterized.expand(GPU_CASES)
     def test_gpu_zoom(self, _, zoom, order, mode, cval, prefilter):
@@ -59,8 +50,11 @@ class ZoomTest(NumpyImageTestCase2D):
             zoom_fn = Zoom(zoom=zoom, order=order, mode=mode, cval=cval,
                            prefilter=prefilter, use_gpu=True, keep_size=False)
             zoomed = zoom_fn(self.imt[0])
-            expected = zoom_scipy(self.imt, zoom=zoom, mode=mode, order=order,
-                                  cval=cval, prefilter=prefilter)
+            expected = list()
+            for channel in self.imt[0]:
+                expected.append(zoom_scipy(channel, zoom=zoom, mode=mode, order=order,
+                                cval=cval, prefilter=prefilter))
+            expected = np.stack(expected).astype(np.float32)
             self.assertTrue(np.allclose(expected, zoomed))
 
     def test_keep_size(self):
@@ -76,7 +70,7 @@ class ZoomTest(NumpyImageTestCase2D):
     def test_invalid_inputs(self, _, zoom, order, raises):
         with self.assertRaises(raises):
             zoom_fn = Zoom(zoom=zoom, order=order)
-            zoomed = zoom_fn(self.imt)
+            zoomed = zoom_fn(self.imt[0])
 
 
 if __name__ == '__main__':

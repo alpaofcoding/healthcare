@@ -14,7 +14,7 @@ import unittest
 import numpy as np
 from parameterized import parameterized
 
-from monai.transforms import Flip, Flipd
+from monai.transforms import Flip
 from tests.utils import NumpyImageTestCase2D
 
 INVALID_CASES = [("wrong_axis", ['s', 1], TypeError),
@@ -22,35 +22,25 @@ INVALID_CASES = [("wrong_axis", ['s', 1], TypeError),
 
 VALID_CASES = [("no_axis", None),
                ("one_axis", 1),
-               ("many_axis", [0, 1, 2])]
+               ("many_axis", [0, 1])]
 
 
-class FlipTest(NumpyImageTestCase2D):
-
-    @parameterized.expand(INVALID_CASES)
-    def test_invalid_inputs(self, _, axis, raises):
-        with self.assertRaises(raises):
-            flip = Flip(axis)
-            flip(self.imt)
+class TestFlip(NumpyImageTestCase2D):
 
     @parameterized.expand(INVALID_CASES)
-    def test_invalid_cases_dict(self, _, axis, raises):
+    def test_invalid_inputs(self, _, spatial_axis, raises):
         with self.assertRaises(raises):
-            flip = Flipd(keys='img', axis=axis)
-            flip({'img': self.imt}) 
+            flip = Flip(spatial_axis)
+            flip(self.imt[0])
 
     @parameterized.expand(VALID_CASES)
-    def test_correct_results(self, _, axis):
-        flip = Flip(axis=axis)
-        expected = np.flip(self.imt, axis)
-        self.assertTrue(np.allclose(expected, flip(self.imt)))
-
-    @parameterized.expand(VALID_CASES)
-    def test_correct_results_dict(self, _, axis):
-        flip = Flipd(keys='img', axis=axis)
-        expected = np.flip(self.imt, axis)
-        res = flip({'img': self.imt})
-        assert np.allclose(expected, res['img'])
+    def test_correct_results(self, _, spatial_axis):
+        flip = Flip(spatial_axis=spatial_axis)
+        expected = list()
+        for channel in self.imt[0]:
+            expected.append(np.flip(channel, spatial_axis))
+        expected = np.stack(expected)
+        self.assertTrue(np.allclose(expected, flip(self.imt[0])))
 
 
 if __name__ == '__main__':
