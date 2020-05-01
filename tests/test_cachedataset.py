@@ -23,7 +23,6 @@ TEST_CASE_1 = [
     (128, 128, 128)
 ]
 
-
 class TestCacheDataset(unittest.TestCase):
 
     @parameterized.expand([TEST_CASE_1])
