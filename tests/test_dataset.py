@@ -11,7 +11,6 @@
 
 import unittest
 import os
-import shutil
 import numpy as np
 import tempfile
 import nibabel as nib
@@ -22,7 +21,6 @@ from monai.transforms import Compose, LoadNiftid, SimulateDelayd
 TEST_CASE_1 = [
     (128, 128, 128)
 ]
-
 
 class TestDataset(unittest.TestCase):
 
@@ -54,13 +52,24 @@ class TestDataset(unittest.TestCase):
         dataset = Dataset(data=test_data, transform=test_transform)
         data1 = dataset[0]
         data2 = dataset[1]
-        shutil.rmtree(tempdir)
+
         self.assertTupleEqual(data1['image'].shape, expected_shape)
         self.assertTupleEqual(data1['label'].shape, expected_shape)
         self.assertTupleEqual(data1['extra'].shape, expected_shape)
         self.assertTupleEqual(data2['image'].shape, expected_shape)
         self.assertTupleEqual(data2['label'].shape, expected_shape)
         self.assertTupleEqual(data2['extra'].shape, expected_shape)
+
+        dataset = Dataset(data=test_data, transform=LoadNiftid(keys=['image', 'label', 'extra']))
+        data1_simple = dataset[0]
+        data2_simple = dataset[1]
+
+        self.assertTupleEqual(data1_simple['image'].shape, expected_shape)
+        self.assertTupleEqual(data1_simple['label'].shape, expected_shape)
+        self.assertTupleEqual(data1_simple['extra'].shape, expected_shape)
+        self.assertTupleEqual(data2_simple['image'].shape, expected_shape)
+        self.assertTupleEqual(data2_simple['label'].shape, expected_shape)
+        self.assertTupleEqual(data2_simple['extra'].shape, expected_shape)
 
 
 if __name__ == '__main__':
