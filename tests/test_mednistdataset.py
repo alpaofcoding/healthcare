@@ -14,8 +14,7 @@ import os
 import shutil
 import tempfile
 
-from monai.application import MedNISTDataset
-from tests.utils import NumpyImageTestCase2D
+from monai.apps import MedNISTDataset
 from monai.transforms import LoadPNGd, AddChanneld, ScaleIntensityd, ToTensord, Compose
 from tests.utils import skip_if_quick
 
@@ -48,6 +47,7 @@ class TestMedNISTDataset(unittest.TestCase):
         try:
             data = MedNISTDataset(root_dir=tempdir, transform=transform, section="test", download=False)
         except RuntimeError as e:
+            print(str(e))
             self.assertTrue(str(e).startswith("can not find dataset directory"))
 
         shutil.rmtree(tempdir)
