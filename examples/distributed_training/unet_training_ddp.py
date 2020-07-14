@@ -22,15 +22,15 @@ Main steps to set up the distributed training:
 - Wrap Dataset with `DistributedSampler`, and disable the `shuffle` and `num_worker=0` in DataLoader.
   Instead, shuffle data by `train_sampler.set_epoch(epoch)` before every epoch.
 - Execute the program with `mp.spawn(train, nprocs=args.gpus, args=(args,))` on every node.
-  Instead of running the train function once, we will spawn `args.gpus` processes, each of which runs `train(i, args)`,
-  where i goes from `0` to `args.gpus - 1`. We run the `main()` function on each node, so that in total there will be
-  `args.nodes x args.gpus = args.world_size` processes.
+  Instead of running the `train` function once, we will spawn `args.gpus` processes,
+  each of which runs `train(i, args)`, where i goes from `0` to `args.gpus - 1`. We run the `main()`
+  function on each node, so that in total there will be `args.nodes x args.gpus = args.world_size` processes.
 - Every node runs the program with different node index, a typical example for 2 nodes with 1 GPU for every node:
-  `python unet_training_ddp.py -mi 10.23.137.29 -mp 8888 -n 2 -g 1 -i <i>` (i in [0 - (n - 1)])
+  `python unet_training_ddp.py -mi 10.23.137.29 -mp 8888 -n 2 -g 1 -i <i>` (i in [0 ~ (n - 1)])
 
 Note:
-    Every node must has exactly the same software environment, especially `PyTorch`, `nccl`, etc.
-    Suggest using the same docker image for all nodes directly.
+    Suggest setting exactly the same software environment for every node, especially `PyTorch`, `nccl`, etc.
+    A good practice is to use the same MONAI docker image for all nodes directly.
 
 Referring to: https://pytorch.org/tutorials/intermediate/ddp_tutorial.html
 
