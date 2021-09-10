@@ -45,7 +45,7 @@ TEST_CASES = [
 
 class TestRandCoarseShuffle(unittest.TestCase):
     @parameterized.expand(TEST_CASES)
-    def test_local_patch_shuffle(self, input_param, input_data, expected_val):
+    def test_shuffle(self, input_param, input_data, expected_val):
         g = RandCoarseShuffle(**input_param)
         g.set_random_state(seed=12)
         result = g(**input_data)
