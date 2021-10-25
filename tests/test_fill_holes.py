@@ -16,7 +16,7 @@ import torch
 from parameterized import parameterized
 
 from monai.transforms import FillHoles
-from tests.utils import assert_allclose, clone
+from tests.utils import TEST_NDARRAYS, assert_allclose, clone
 
 grid_1_raw = [[1, 1, 1], [1, 0, 1], [1, 1, 1]]
 
@@ -201,11 +201,9 @@ class TestFillHoles(unittest.TestCase):
     @parameterized.expand(VALID_CASES)
     def test_correct_results(self, _, args, input_image, expected):
         converter = FillHoles(**args)
-        if isinstance(input_image, torch.Tensor) and torch.cuda.is_available():
-            result = converter(clone(input_image).cuda())
-        else:
-            result = converter(clone(input_image))
-        assert_allclose(result, expected)
+        for p in TEST_NDARRAYS:
+            result = converter(p(clone(input_image)))
+            assert_allclose(result, p(expected))
 
     @parameterized.expand(INVALID_CASES)
     def test_raise_exception(self, _, args, input_image, expected_error):
